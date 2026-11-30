@@ -15,6 +15,7 @@
     --reading: #3fd07a;   /* green */
     --math: #4cc3ff;      /* blue */
     --spelling: #ffb84c;  /* amber */
+    --strategy: #c99bff;  /* purple */
     --focus: #ffe95c;
   }
   * { box-sizing: border-box; }
@@ -93,6 +94,7 @@
   .reading  { --accent: var(--reading); }
   .math     { --accent: var(--math); }
   .spelling { --accent: var(--spelling); }
+  .strategy { --accent: var(--strategy); }
 
   .hint { text-align: center; color: var(--muted); margin-top: 28px; font-size: .95rem; }
   .hidden { display: none; }
@@ -115,6 +117,7 @@
     <button data-filter="reading" aria-pressed="false">📖 Reading</button>
     <button data-filter="math" aria-pressed="false">➕ Math</button>
     <button data-filter="spelling" aria-pressed="false">✏️ Spelling</button>
+    <button data-filter="strategy" aria-pressed="false">♟️ Strategy</button>
   </nav>
 
   <main class="grid" id="grid"></main>
@@ -125,7 +128,7 @@
 <script>
   // ===== EDIT YOUR GAMES HERE =====
   // To add a game: copy one line, change the details. To hide one: delete its line.
-  // type must be "reading", "math", or "spelling".
+  // type must be "reading", "math", "spelling", or "strategy".
   const BASE = "https://imjusterin2u.github.io/";
   const GAMES = [
     { name: "Portal Chase",        icon: "🌀", type: "reading",  repo: "WRS_portal_chase",       desc: "Answer questions to unlock the portals and escape the maze." },
@@ -141,11 +144,12 @@
     { name: "Mission Nebula",      icon: "🛸", type: "reading",  repo: "MissionNebulaY",         desc: "Complete your mission in the nebula." },
     { name: "Word Slots",          icon: "🎰", type: "reading",  repo: "RandomWordGenerator",    desc: "Spin a prefix, base and suffix. Real word, could-be word, or no way?" },
     { name: "Spelling Tile Board", icon: "🔤", type: "spelling", repo: "DigitalSpellingTileBoard", desc: "Build words with sound tiles and syllable cards." },
+    { name: "My Chessboard",       icon: "♟️", type: "strategy", repo: "Mychessboard",           desc: "Play chess against the computer or a friend, with hints as you go." },
   ];
   // =================================
 
   const grid = document.getElementById("grid");
-  const tagLabel = { reading: "Reading", math: "Math", spelling: "Spelling" };
+  const tagLabel = { reading: "Reading", math: "Math", spelling: "Spelling", strategy: "Strategy" };
 
   GAMES.forEach(g => {
     const a = document.createElement("a");
