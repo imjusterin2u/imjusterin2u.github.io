@@ -268,6 +268,69 @@ function shim_(app) {
     window.open = function (url, name, feat) {
       return open.call(window, url ? u(url) : url, name, feat);
     };
+
+    // "Back to Arcade" button on every game page.
+    // Tap it to go back; drag it if it covers something (its spot is remembered per game).
+    if (APP.repo) {
+      var addButton = function () {
+        if (document.getElementById('__arcadeBtn')) return;
+        var key = '__arcadeBtnPos:' + APP.repo, pos = null;
+        try { pos = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+        var b = document.createElement('button');
+        b.id = '__arcadeBtn';
+        b.type = 'button';
+        b.title = 'Back to the Arcade (drag to move)';
+        b.setAttribute('aria-label', 'Back to the Arcade');
+        b.textContent = '🕹️';
+        b.style.cssText = 'position:fixed;z-index:2147483647;width:44px;height:44px;padding:0;display:flex;' +
+          'align-items:center;justify-content:center;font-size:22px;line-height:1;border:2px solid rgba(255,255,255,.9);' +
+          'border-radius:50%;background:rgba(20,24,48,.85);color:#fff;cursor:grab;box-shadow:0 2px 10px rgba(0,0,0,.35);' +
+          'opacity:.85;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent';
+        function place(x, y) {
+          x = Math.max(4, Math.min(window.innerWidth - 48, x));
+          y = Math.max(4, Math.min(window.innerHeight - 48, y));
+          b.style.left = x + 'px'; b.style.top = y + 'px';
+        }
+        function home() { return pos ? [pos.x * window.innerWidth, pos.y * window.innerHeight] : [12, window.innerHeight - 56]; }
+        place.apply(null, home());
+        window.addEventListener('resize', function () { place.apply(null, home()); });
+
+        var drag = null;
+        b.addEventListener('pointerdown', function (ev) {
+          ev.stopPropagation(); ev.preventDefault();
+          var r = b.getBoundingClientRect();
+          drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, ox: r.left, oy: r.top, moved: false };
+          try { b.setPointerCapture(ev.pointerId); } catch (e) {}
+        }, true);
+        b.addEventListener('pointermove', function (ev) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          ev.stopPropagation();
+          var dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+          if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+          drag.moved = true; b.style.cursor = 'grabbing';
+          place(drag.ox + dx, drag.oy + dy);
+        }, true);
+        b.addEventListener('pointerup', function (ev) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          ev.stopPropagation();
+          var moved = drag.moved; drag = null; b.style.cursor = 'grab';
+          if (moved) {
+            var r = b.getBoundingClientRect();
+            pos = { x: r.left / window.innerWidth, y: r.top / window.innerHeight };
+            try { localStorage.setItem(key, JSON.stringify(pos)); } catch (e) {}
+          } else {
+            top(APP.exec);
+          }
+        }, true);
+        b.addEventListener('pointercancel', function () { drag = null; }, true);
+        ['mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) {
+          b.addEventListener(t, function (ev) { ev.stopPropagation(); }, true);
+        });
+        b.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') top(APP.exec); });
+        document.body.appendChild(b);
+      };
+      if (document.body) addButton(); else document.addEventListener('DOMContentLoaded', addButton);
+    }
   };
   return '<script>(' + js.toString() + ')(' + JSON.stringify(app).replace(/</g, '\\u003c') + ');</script>';
 }
