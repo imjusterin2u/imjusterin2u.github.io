@@ -16,6 +16,7 @@
     --math: #4cc3ff;      /* blue */
     --spelling: #ffb84c;  /* amber */
     --strategy: #c99bff;  /* purple */
+    --study: #ff8fb1;     /* pink */
     --focus: #ffe95c;
   }
   * { box-sizing: border-box; }
@@ -95,6 +96,7 @@
   .math     { --accent: var(--math); }
   .spelling { --accent: var(--spelling); }
   .strategy { --accent: var(--strategy); }
+  .study { --accent: var(--study); }
 
   .hint { text-align: center; color: var(--muted); margin-top: 28px; font-size: .95rem; }
   .hidden { display: none; }
@@ -118,6 +120,7 @@
     <button data-filter="math" aria-pressed="false">➕ Math</button>
     <button data-filter="spelling" aria-pressed="false">✏️ Spelling</button>
     <button data-filter="strategy" aria-pressed="false">♟️ Strategy</button>
+    <button data-filter="study" aria-pressed="false">🗂️ Study</button>
   </nav>
 
   <main class="grid" id="grid"></main>
@@ -128,7 +131,7 @@
 <script>
   // ===== EDIT YOUR GAMES HERE =====
   // To add a game: copy one line, change the details. To hide one: delete its line.
-  // type must be "reading", "math", "spelling", or "strategy".
+  // type must be "reading", "math", "spelling", "strategy", or "study".
   const BASE = "https://imjusterin2u.github.io/";
   const GAMES = [
     { name: "Portal Chase",        icon: "🌀", type: "reading",  repo: "WRS_portal_chase",       desc: "Answer questions to unlock the portals and escape the maze." },
@@ -145,11 +148,12 @@
     { name: "Word Slots",          icon: "🎰", type: "reading",  repo: "RandomWordGenerator",    desc: "Spin a prefix, base and suffix. Real word, could-be word, or no way?" },
     { name: "Spelling Tile Board", icon: "🔤", type: "spelling", repo: "DigitalSpellingTileBoard", desc: "Build words with sound tiles and syllable cards." },
     { name: "My Chessboard",       icon: "♟️", type: "strategy", repo: "Mychessboard",           desc: "Play chess against the computer or a friend, with hints as you go." },
+    { name: "Say It! Flashcards",  icon: "🗂️", type: "study",    repo: "Digitalflashcards",      desc: "Make your own flashcards, hear them read aloud, and practice saying them." },
   ];
   // =================================
 
   const grid = document.getElementById("grid");
-  const tagLabel = { reading: "Reading", math: "Math", spelling: "Spelling", strategy: "Strategy" };
+  const tagLabel = { reading: "Reading", math: "Math", spelling: "Spelling", strategy: "Strategy", study: "Study" };
 
   GAMES.forEach(g => {
     const a = document.createElement("a");
